@@ -1,0 +1,17 @@
+batch 160 K 5046 volumes [112, 121, 128, 134, 140, 144, 148, 151, 154, 156, 158, 159, 160] divisors [12, 17, 21, 22, 35, 36, 49, 50, 77, 78, 158, 159] starting credits [0, 4, 6, 8, 10, 10, 10, 11, 12, 12, 12, 12] total 1865
+batch 20 K 2523 volumes [14, 16, 18, 19, 20, 20, 20, 20, 20, 20, 20, 20, 20] divisors [7, 8, 18, 19, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000] starting credits [0, 0, 0, 0, 0, 20, 40, 60, 80, 100, 120, 140] total 247
+RFC 7 [4, 6, 6, 7] total 23 terminal bounds / 10^10 71269217310 71269217325
+RFC 4 [2, 3, 4, 4] total 13 terminal bounds / 10^10 47995914719 47995914726
+RFC 9 [6, 6, 7, 7, 8, 8, 9] total 51 terminal bounds / 10^10 91848310224 91848310262
+RFC 7 [4, 5, 5, 6, 6, 7, 7] total 40 terminal bounds / 10^10 76936195023 76936195050
+spread 272 160 1 (1, 2003, 2003)
+spread 272 20 1 (1, 267, 267)
+spread 272 160 2 (333, 2002, 2006)
+spread 272 80 2 (300, 1025, 1027)
+spread 272 40 2 (105, 521, 523)
+spread 272 20 2 (6, 267, 267)
+spread 110 320 2 (26, 13024, 13026)
+spread 110 80 2 (1941, 3387, 3395)
+prefix 272 margin 12237 minimum after startup through first growth phase 1679/217 age 10
+prefix 110 margin -309840 minimum after startup through first growth phase 1475/389 age 25
+PASS

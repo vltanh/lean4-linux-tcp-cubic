@@ -1,0 +1,6 @@
+name = "cubic"
+version = "0.1.0"
+defaultTargets = ["Cubic"]
+
+[[lean_lib]]
+name = "Cubic"

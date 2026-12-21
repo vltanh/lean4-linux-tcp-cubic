@@ -1,0 +1,26 @@
+startup 300 ack 1 verified 1865/247
+startup 300 ack 2 verified 1865/247
+startup 300 ack 4 verified 1865/247
+startup 300 ack 8 verified 1865/247
+startup 300 ack 160 verified 1865/247
+startup 272 ack 1 verified 2003/267
+startup 110 ack 1 verified 13024/3388
+ACK search 272 160 333 2002 2006
+ACK search 272 80 300 1025 1027
+ACK search 272 40 105 521 523
+ACK search 272 20 6 267 267
+ACK search 110 320 26 13024 13026
+ACK search 110 80 1941 3387 3395
+prefix 272 ms, margin 12237, minimum 1679/217 at 10
+prefix 110 ms, margin -309840, minimum 7375/1945 at 25
+family 20 ms, peaks 744..1256, T=422, gap=7, volumes 291726..485061
+family 40 ms, peaks 293..707, T=168, gap=54, volumes 46223..108716
+family 100 ms, peaks 81..319, T=48, gap=11, volumes 3730..14122
+family 110 ms, peaks 74..326, T=44, gap=7, volumes 3135..13247
+family 272 ms, peaks 20..160, T=13, gap=1, volumes 267..2003
+exact 20 ms, 513 returns, delay 10 verified
+exact 40 ms, 415 returns, delay 10 verified
+exact 100 ms, 239 returns, delay 10 verified
+exact 110 ms, 253 returns, delay 10 verified
+exact 272 ms, 141 returns, delay 2 verified
+PASS
