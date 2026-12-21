@@ -1,6 +1,6 @@
 # Equal delay, unequal throughput in TCP CUBIC, in Lean 4
 
-[![Lean Action CI](https://github.com/vltanh/lean4-linux-tcp-cubic/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/vltanh/lean4-linux-tcp-cubic/actions/workflows/lean.yml?query=branch%3Amain)
+[![Lean Action CI](https://github.com/formal-audit/lean4-linux-tcp-cubic/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/formal-audit/lean4-linux-tcp-cubic/actions/workflows/lean.yml?query=branch%3Amain)
 
 Can a head start of three round trips affect a sender's share forever? In a slotted model of Linux TCP CUBIC, both senders start at ten segments, have a 272 ms round-trip time and receive one acknowledgment (ACK) per segment. They react to the same congestion signals. After startup the early sender delivers **2,003 segments for every 267** delivered by the late sender.
 

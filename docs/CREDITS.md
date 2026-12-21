@@ -1,6 +1,6 @@
 # Credits
 
-The-Anh Vu-Le maintains the repository. The [source history](https://github.com/vltanh/lean4-linux-tcp-cubic/commit/fe7b8c76d98310e745f62891bfdb79a56865dc29) records the integer recurrence, manuscript and independent certificates. The [literature guide](prior-work.md) describes related formalizations and the [verification guide](verification.md) identifies the external Linux inputs.
+The-Anh Vu-Le maintains the repository. The [source history](https://github.com/formal-audit/lean4-linux-tcp-cubic/commit/fe7b8c76d98310e745f62891bfdb79a56865dc29) records the integer recurrence, manuscript and independent certificates. The [literature guide](prior-work.md) describes related formalizations and the [verification guide](verification.md) identifies the external Linux inputs.
 
 ## Integration and review on 21 December 2026
 

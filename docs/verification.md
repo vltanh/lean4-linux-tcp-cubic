@@ -71,7 +71,7 @@ The [manual preflight](../.github/workflows/palomar-preflight.yml) pins the reus
 
 | Field | Value |
 | --- | --- |
-| Repository | `vltanh/lean4-linux-tcp-cubic` |
+| Repository | `formal-audit/lean4-linux-tcp-cubic` |
 | Comparator | [Palomar/comparator.json](../Palomar/comparator.json) |
 | Metadata | [Palomar/formalization.yaml](../Palomar/formalization.yaml) |
 | Challenge and Solution | `Palomar.Challenge` and `Palomar.Solution` |
