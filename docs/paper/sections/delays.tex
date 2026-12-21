@@ -1,0 +1,77 @@
+\section{Independent response delays}\label{delays}
+Keep the common base RTT and single-segment ACK clock. Issue one
+signal per upcrossing of the sum threshold. For the signal in round
+$h_k$, sender $i$ reacts in round $h_k+d_{ik}$, where
+$0\le d_{ik}\le D$ are integers chosen independently or adaptively.
+Until then it continues growth, even if the aggregate remains at the
+threshold. The reaction round counts its flight and suppresses its
+own growth. Initialize at the first peak with $d_{i0}=0$. Thus this
+extension changes response latency, while every indication is still
+received exactly once.
+
+\begin{theorem}\label{asyn}
+Suppose for the chosen population
+\[
+ \min_i L_{p_i}>D,\qquad L_*+2D\le\min_i H_{p_i},
+ \qquad L_*=\max_i L_{p_i}.
+\]
+Every signal and every individual reaction occurs at the corresponding
+old peaks. More precisely, put $M_k=\max_i(d_{ik}+L_{p_i})$. Then
+\begin{equation}\label{delay}
+ h_{k+1}-h_k=1+M_k,\qquad
+ S_i(h_{k+1}+1)-S_i(h_k+1)=V_{p_i}(M_k)
+\end{equation}
+with rounds indexed from zero.
+\end{theorem}
+\begin{proof}
+Just after the earliest reaction at least one flow is below its peak
+and remains below until all have reacted, since $\min_i L_{p_i}>D$.
+Before their reactions the other flows stay on their plateaus, as
+verified by the following bounds. The first simultaneous return
+after the reactions is at $h_k+1+M_k$. At that opening sender $i$
+has completed $M_k-d_{ik}$ growth rounds. From there through its next
+reaction its age is between $L_{p_i}$ and
+\[
+       M_k+d_{i,k+1}-d_{ik}\le L_*+2D\le H_{p_i}.
+\]
+Before the stated opening the last returning flow is strictly below
+its peak once it has reacted, and none can exceed its peak.
+This proves both the next upcrossing and the required waiting property
+by induction from the immediate initial reactions. For the volume in
+$(h_k,h_{k+1}]$ there are first $d_{ik}$ old peak flights and then
+ages zero through $M_k-d_{ik}$. The resulting sum is
+$d_{ik}p_i+V_{p_i}(M_k-d_{ik})=V_{p_i}(M_k)$.
+\end{proof}
+
+The checks of Section~\ref{plateau} give the following ranges, with
+extrema taken over each entire interval. Every subset satisfies the
+same sufficient conditions.
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+$R$&$D$&Peaks&$\min L$&$\max L$&$\min H$\\\midrule
+20&10&774--1226&350&419&440\\
+40&10&324--676&122&165&186\\
+100&10&161--239&36&42&62\\
+110&10&177--223&34&37&57\\
+110&1&77--323&23&44&46\\
+272&2&44--136&7&12&16\\\bottomrule
+\end{tabular}
+\end{center}
+For $q>p$ in a row the gap in Theorem~\ref{interval} still applies.
+The expression for the difference increases with the common age for
+as long as both senders are on their plateaus. Every trigger interval
+adds a strictly positive gap, and the interval lengths are uniformly
+bounded. Thus even if empirical rates oscillate, the limiting inferior
+of the larger sender's volume divided by the smaller's exceeds one.
+
+For the staggered 110 ms example $I_{320}=[44,68]$ and $I_{80}=[23,47]$
+on the integers. Allow arbitrary delays of zero or one round after the
+first signal. If the larger sender's delay is $a$, the common trigger
+interval delivers exactly
+\[
+                   (13024+320a,\ 3388+80a).
+\]
+The other sender's delay disappears from this expression. Every
+aggregate of full intervals has ratio between $13024/3388$ and
+$13344/3468$, and so do the lower and upper limits over all prefixes.

@@ -1,0 +1,110 @@
+\section{Prior work}\label{literature}
+\subsection{What was asserted}
+The early CUBIC work by Ha, Rhee and Xu
+\cite[Section~6.2, Figure~8]{ha} evaluates intra-protocol fairness
+experimentally.
+The broader statement about equal shares on the same bottleneck
+appears at least as early as the 2014 Internet-Draft
+\cite[Section~4.6]{draft}, then in RFC 8312 \cite{old} and its
+standards-track successor RFC 9438 \cite[Sections~3.4, 5.6]{rfc}.
+The latter explicitly discusses statistical multiplexing and
+distinguishes speed from eventual equality. Canel
+\cite[Section~5.2.2.2]{canel} provides a recent example of equal-RTT
+convergence used as background. These sources establish a published
+design claim. The RFC offers no formal quantification over feedback
+histories, queue laws or initial states. Equation~\eqref{fair} makes the averaging rule explicit. A
+single recurrent trajectory can disprove the universal statement
+for a specified model even when experimental averages approach equality.
+
+\subsection{Closest results on synchronization and long transients}
+Weigle, Sharma and Freeman \cite{weigle} compared competing high-speed
+protocols, including staggered CUBIC flows. Leith, Shorten and
+McCullagh \cite{leith} observed long imbalances and eventual approximate
+equality in the runs they discuss. A transient that exceeds the duration
+of many applications is important in its own right. Distinguishing it
+from an unequal limiting share requires an additional argument.
+
+Hassayoun and Ros \cite{ros} investigated loss synchronization, buffer
+sizing and active queue management. Belhareth and colleagues
+\cite{mean,sync} studied mean-field behavior and synchronization in
+CUBIC. Their synchronization study is particularly close. It examines
+simultaneous congestion, the time near the old maximum, the effects of
+integer window tracking, and the fast-convergence option. Thus neither
+synchronization nor the role of a flat portion of the growth curve is
+a new observation here. The link between that observation and an
+\emph{exact} failure of cumulative equality in our model is the
+intersection test of Lemma~\ref{intersect}, including controller memory
+and a return from staggered starts.
+
+The TCPM report by Kuhn, Lochin and Trang \cite{kuhn} identifies the strict comparison
+itself. In an ns-2 experiment with a CUBIC sender competing with
+LEDBAT, equal consecutive peaks prevented an extra reduction of the
+stored maximum. Cardwell \cite{cardwell} explained why a sender
+that regains its peak may reasonably retain that target. The example
+in Figure~\ref{fig:volumes} couples senders that both follow this
+rule. Each sees the same peak again, even though their shares differ
+at every block boundary.
+
+Lautenschlaeger \cite{weak} specifically questions rate convergence
+and distinguishes widely fluctuating instantaneous bandwidth shares
+from much slower averaging of data volumes. This distinction motivates
+our choice of \eqref{fair}. A persistent normalized difference in
+\emph{integrated} volumes survives averaging over arbitrarily many
+complete cycles.
+
+\subsection{Earlier demonstrations of unfairness}
+Arun, Alizadeh and Balakrishnan \cite[Section~5.4, Figure~7]{starve}
+report a factor of $3.2$ between CUBIC senders under different ACK
+policies. Agarwal, Arun and Seshan \cite[Figures~19--21]{frcc}
+report severe imbalance under heterogeneous ACK aggregation and
+near equality in a control setting. Their analysis of congestion
+contracts \cite{contracts} relates a flow's steady rate to statistics
+of its signals. The signals here occur in the same rounds for both
+senders. The amount of data between signals differs, so a count
+of events per packet need not be the same.
+The findings rule out any broad priority claim for discovering
+CUBIC unfairness. In Theorem~\ref{groups} both senders can acknowledge
+each segment separately by the same rule and react to every common
+signal. The result supplies exact infinite histories without requiring
+a difference in receiver policy.
+
+\subsection{Analytic models}
+Poojary and Sharma \cite[Proposition~1 in the preprint]{poojary}
+analyze a deterministic loss model with a prescribed amount of data
+between losses, leading to single-flow asymptotics under random losses.
+Vardoyan, Hollot and Towsley \cite{vard} study fluid stability using
+delayed dynamics. The shared crossing in \eqref{curve} instead depends
+on all current peaks, and the discrete change of stored maximum is a
+state variable. Its unequal four-cycle does not contradict stability
+under a different loss law. Nor does Theorem~\ref{off} imply that
+disabling fast convergence in Linux restores fairness. In the integer
+examples the strict reduction is never invoked on the recurring peaks.
+
+\subsection{Verification of controllers and implementations}
+Arun et al.\ \cite{ccac} use first-order logic to test congestion
+controllers against a path model. Vu et al.\ \cite{asm} check
+properties over sequences of acknowledgments in Linux Reno and
+CUBIC, including bounds on window increases. Their aggregation
+technique concerns controller updates. Here a finite calculation
+returns the full relative controller state, so induction gives
+a statement about arbitrarily long histories of competing flows.
+
+Related Lean developments treat the pacing floor in Pythia
+\cite{pythia}, integer targets and reduction in Colibri
+\cite{colibri}, and window and pacing invariants in Pinc \cite{pinc}.
+Those properties can hold for a sender with a positive but persistently
+smaller share. The comparison in \eqref{fair} needs the accumulated
+volumes of the competing senders.
+
+\subsection{Search scope}
+The literature search of December 21, 2026 covered RFCs, drafts,
+TCPM discussions, errata, Linux sources, conference papers, theses,
+arXiv and public proof repositories. It combined CUBIC with equal
+RTT, staggered starts, synchronized loss, plateaus, ACK aggregation,
+deterministic loss, stability, periodic orbits and verification.
+Rejected erratum 7806 \cite{err} concerns flight size and the prior
+window. The search found precedents for long imbalances, the
+equal-peak comparison and unfairness with asymmetric feedback.
+It did not identify a proof of the specific staggered-start returns,
+the response-delay classification, or the attracting unequal-volume
+orbit and its transfer. Priority remains open.

@@ -1,0 +1,119 @@
+\section{From a continuous cycle to per-ACK updates}\label{large}
+We give an asymptotic result in the real-window convention of
+Section~\ref{frac}. Fix $R>0$, $C>0$, $\beta=7/10$, and a positive
+integer group-size bound $d_0$ for ACKs. At each growth round the
+opening window $w$ supplies exactly $\fl w$ segments, acknowledged
+in arbitrary groups of size $1$ through $d_0$ in chronological order
+anywhere within that round. Use one slow-start ACK adding one at
+equality after each reduction, then start avoidance and its estimate.
+The alternative immediate-avoidance convention also works. The
+threshold is $nL$ for integer $L$. Mark at the first opening with
+$\sum_i\fl{w_i}\ge nL$, allowing overshoot. The marked round counts
+its flight with no growth. As before the threshold is a signal and
+the service assumption permits the whole marked flight.
+
+\begin{theorem}\label{transfer}
+Let $n$ be a fixed positive multiple of five and $r_*$ the continuous
+ratio of Theorem~\ref{on} for $\beta=7/10$. For every sufficiently
+large $L$ there are initial marked states, common to all allowed ACK
+schedules, such that for each first-group sender $i$ and second-group
+sender $j$,
+\[
+       \limsup_{N\to\infty}\left|S_i(N)/S_j(N)-r_*\right|
+                         =O(L^{-1/3}).
+\]
+In particular the limiting superior of $S_i/S_j$ is below $0.965$
+for all sufficiently large $L$. The initial normalized peaks can be
+chosen within any prescribed positive distance of equality by taking
+$L$ sufficiently large depending on that distance.
+\end{theorem}
+\begin{proof}
+Scale time by $H=(L/C)^{1/3}$ and windows by $L$, and put
+$\eta=R/H$. Work first on a compact neighborhood of one stage of
+the strict orbit, with the prescribed multipliers. Normalized initial
+peaks $x_i$ may have mean $1+O(\eta)$. Suppress the index. The
+normalized epoch window is $b_L=\beta\fl{Lx}/L+O(1/L)$, where the
+extra term accounts for the one slow-start increment. The normalized
+cubic curve is
+\[
+         g_L(s)=ax+(s-k_L)^3,\qquad k_L^3=ax-b_L .
+\]
+On any bounded time interval containing the crossing and a fixed
+margin, this differs from \eqref{curve} by $O(1/L)$ at identical
+peaks. Here $ax-b_L$ is bounded away from zero. The elapsed time
+from epoch entry differs from the round clock by $O(\eta)$, and
+all curves have a common Lipschitz bound there.
+
+\smallskip\noindent\emph{Uniform tracking.}
+Continue individual senders without a signal over this bounded
+interval. All normalized windows $z$ stay in $[c,M]$ for positive
+constants independent of $L$. Indeed, they start bounded below,
+the friendly estimate is nondecreasing from $b_L$, and each cubic
+update is a convex combination of $z$ and a target clipped to
+$[z,1.5z]$. For the upper bound, choose $M$ larger than all cubic
+targets before clipping and all starting values by a fixed margin.
+Up to any first exit the estimate increases by at most $O(1/L)$
+per round in normalized units, since at most $ML$ segments are
+acknowledged and the actual window is at least $cL$. Thus its total
+increase is $O(1/(L\eta))=o(\eta)$ and an exit is impossible.
+The same argument using monotonicity of the curve bounds the window
+from above by the curve at the round opening plus $O(\eta)$, allowing
+the one-RTT lookahead and the epoch offset.
+
+For a lower bound take $g$ to be the curve value at the opening of
+one round, with an $O(\eta)$ downward adjustment if needed for the
+epoch origin. A friendly update in that round sets the window to an
+estimate above the current curve, hence at least $g$. Later updates
+cannot take it below $g$. Otherwise each cubic update toward the
+lookahead target, whenever $z<g$, gains at least
+\[
+       \frac{\min(g-z,z/2)}{Lz}
+                  \ \ge\ \frac{\lambda}{L}(g-z)
+\]
+in normalized units for a fixed $\lambda>0$, by the compact bounds.
+There are at least $cL/(2d_0)$ such updates for large $L$, allowing
+for a first slow-start ACK. Hence the positive deficit at the next
+opening is at most $\rho$ times the previous deficit plus $O(\eta)$,
+where $\rho=\exp(-\lambda c/(2d_0))<1$. It starts at $O(\eta)$.
+Iteration proves uniform $O(\eta)$ tracking at openings, also within
+rounds by the same bounds. This argument allows the friendly
+assignment to reduce a previously larger window.
+
+\smallskip\noindent\emph{Stopping and iteration.}
+The normalized mean of the floored flights differs from the mean
+curve by $O(\eta)$, including rounding. At each stage of the strict
+cycle the mean derivative at the crossing is positive. Shrink the
+neighborhood so that it is bounded below on a fixed interval about
+the crossing. Strict monotonicity gives a uniform separation from the
+threshold earlier. Thus the first marked opening is within $O(\eta)$
+of the continuous crossing time, with peak error and normalized
+overshoot $O(\eta)$. Multiplication of the epoch volume by $R/(LH)$
+gives \eqref{area} up to $O(\eta)$ by a Riemann sum, including an
+$O(\eta)$ contribution from the marked round.
+
+Divide each marked vector by its mean for the comparison on the
+simplex. This moves it by $O(\eta)$ and does not alter the actual
+iteration. The continuous stage maps and areas are smooth near each
+transverse crossing, and the true switch comparisons stay strict for
+large $L$. The four-step projected error from the fixed point therefore
+satisfies $e_{m+1}\le q e_m+K_0\eta$ in $\ell^1$ on a sufficiently
+small closed ball, with $q<1$ independent of all ACK choices.
+For large $L$ this ball is invariant, with intermediate stages in
+their respective neighborhoods. Thus $\limsup e_m=O(\eta)$.
+The same bound holds for errors in normalized four-stage volumes.
+Their denominators are uniformly positive. Summing whole blocks and
+allowing a bounded partial block for each fixed $L$ proves the claim.
+
+Finally choose a fixed $1<x\le1.005$ as close to one as desired
+and give both groups ordinary multipliers. Theorem~\ref{on} takes
+this state into the interior of the ball in finitely many periods.
+Every step of this finite approach has a strict switch and a transverse
+crossing. Round the initial peaks to integer segments with total $nL$
+by distributing the rounding remainder. The normalized error is at
+most $1/L$ in each coordinate. The estimates just proved apply to
+this finite approach by continuity, with constants allowed to depend
+on $x$. This supplies initial states uniform over ACK choices.
+\end{proof}
+
+The theorem supplies no practical window size sufficient to preserve the tiny switch margin. It concerns the real update equations and unbounded window scale.
+The small integer examples rely on a different mechanism.

@@ -1,0 +1,178 @@
+\section{Continuous dynamics with and without fast convergence}\label{fluid}
+Here the window follows the cubic curve exactly. Drop the friendly
+floor, packetization and response time for the moment. Normalize the
+mean peak to one and absorb the cubic constant into time. At a signal
+let $x_i>0$ denote the peak, $\sum_i x_i=n$, and put
+$\gamma=(1+\beta)/2$. A multiplier $a_i$ equals $\gamma$ when the
+peak has fallen below the old stored maximum and equals one otherwise.
+The new maximum is $a_ix_i$. Define
+\begin{equation}\label{curve}
+ k_i^3=(a_i-\beta)x_i,\qquad
+ f_i(t)=a_ix_i+(t-k_i)^3,\qquad x'_i=f_i(t_*),
+ \qquad \sum_i f_i(t_*)=n.
+\end{equation}
+There is one positive $t_*$ by strict increase and $f_i(0)=\beta x_i$.
+Under fast convergence $a'_i=\gamma$ exactly when $t_*<k_i$.
+For a common RTT, volumes are proportional to the integrals of the
+windows. The volume contribution up to the next signal is
+\begin{equation}\label{area}
+       A_i=a_ix_i t_*+\big((t_*-k_i)^4-k_i^4\big)/4 .
+\end{equation}
+
+\begin{theorem}\label{off}
+Disable fast convergence, so every $a_i=1$. For $1/2<\beta<1$
+and any positive nonuniform initial peak vector, the range $\Delta_j$
+after $j$ signals satisfies $\Delta_j=\Theta((1+j)^{-1/2})$.
+All cumulative volume ratios tend to one.
+\end{theorem}
+\begin{proof}
+Write $u,v$ for the current extremes, $\Delta=v-u$,
+$k_-,k_+$ for the extreme turning times and $\delta=k_+-k_-$.
+The crossing lies between $k_-$ and $k_+$. The inequality
+$(b-a)^3\le b^3-a^3$ for $0\le a\le b$ yields
+\[
+       u+\beta(x_i-u)\le x'_i\le v-\beta(v-x_i).
+\]
+So all peaks remain in the initial positive compact interval and
+$\delta$ is comparable to $\Delta$ by the mean value theorem.
+Each old extreme moves by at most $\delta^3$, giving
+$\Delta'\ge\Delta-2\delta^3\ge(2\beta-1)\Delta$.
+
+If $t_*\ge k_-+\delta/2$, entries with $k_i\le k_-+\delta/4$
+gain at least $(\delta/4)^3$. For the rest,
+$x'_i-u\ge\beta(x_i-u)\ge \beta(\delta/4)^3/(1-\beta)$.
+The reflected estimate lowers the maximum when $t_*$ is in the lower
+half. Hence
+\[
+        (\delta/4)^3\le\Delta-\Delta'\le2\delta^3 .
+\]
+Factoring $(\Delta')^{-2}-\Delta^{-2}$ now bounds each increment
+between two positive constants. Summation proves the rate.
+Peaks approach one, epoch lengths approach $(1-\beta)^{1/3}$,
+and \eqref{area} approaches the same positive number for all senders.
+The bounded final partial epoch has no effect.
+\end{proof}
+
+\begin{theorem}\label{on}
+Enable fast convergence and take either $\beta=7/10$ or
+$\beta=717/1024$. For every positive multiple of five senders,
+\eqref{curve} admits a locally attracting orbit of least period four.
+Two fifths of the senders receive, per sender, between $0.964208$ and
+$0.964210$ times the average volume of each other sender. With normal
+initial multipliers and two uniform groups of these sizes, every
+initial first-group peak $1<x\le1.005$ tends to this orbit.
+An unequal attracting orbit also exists for a two-group split at every
+sufficiently large population size.
+\end{theorem}
+
+\begin{proof}
+Write $p=2/5$, $y=(1-px)/(1-p)$ for the other peak, and prescribe
+the successive multiplier pairs
+\begin{equation}\label{flags}
+        (1,1),\quad(\gamma,1),\quad(1,1),\quad(1,\gamma).
+\end{equation}
+Write $P$ for the four-step return of $x$ on these branches. For a
+given pair $(a,b)$ let $k^3=(a-\beta)x$ and $h^3=(b-\beta)y$.
+The crossing is the root of
+\begin{equation}\label{deficit}
+  2(t-k)^3+3(t-h)^3=2(1-a)x+3(1-b)y.
+\end{equation}
+When $a=b=1$ it is $(k+rh)/(1+r)$ with $r^3=3/2$.
+In particular, if $x>1$ the signs of $t-k,t-h$ are $-,+$.
+On the two accelerated steps both signs are positive, and on the
+other ordinary step the first peak is below one, giving $+,-$.
+We certify these last assertions below. Thus the itinerary repeats
+if $P(x)$ lies in the specified interval. At $x=1$ extend this
+particular branch by a right limit. The equal state itself has
+different switching behavior and stays equal.
+
+\smallskip\noindent\emph{Derivative estimate.}
+On fixed branches put
+\[
+ D_i=a_i-k_i(t_*-k_i)^2/x_i,\qquad
+ u_i=(t_*-k_i)^2\big/\sum_j(t_*-k_j)^2.
+\]
+At a transverse crossing, differentiation of \eqref{curve} gives the
+linear map on zero-sum perturbations
+\[
+             v\longmapsto Dv-u\sum_i D_i v_i ,
+             \qquad D=\operatorname{diag}(D_i).
+\]
+If $0\le D_i\le d$, its $\ell^1$ norm on this subspace is at most
+$d$. Indeed, the positive and negative masses $A,B$ of $Dv$ are
+each at most $d\|v\|_1/2$. The image norm is at most
+$A+B+|A-B|$. On the two-group line the scalar derivative is a
+convex combination of the two diagonal entries, with weights equal
+to the opposite group's share of total time derivative. In particular
+it is positive if both entries are positive.
+
+\smallskip\noindent\emph{Rational certificate.}
+The following outward bounds cover both $\beta$ values for the
+initial interval $[1,1.005]$ using the continuous extension at the
+left. The middle columns give entering peaks and times.
+The final column bounds both diagonal entries from above. All
+entries exceed $0.65$ in the derivative calculation.
+\begin{center}\small
+\begin{tabular}{crrrr}
+\toprule
+Stage&Lower $x$&Upper $x$&$t_*$ interval&$\max D_i$ at most\\\midrule
+1&1&1.005&$[.6688,.6700]$&1\\
+2&.99999&1.00501&$[.9931,.9950]$&.930\\
+3&.9480&.9540&$[.6674,.6687]$&1\\
+4&.9480&.9540&$[1.0299,1.0316]$&.906\\\bottomrule
+\end{tabular}
+\end{center}
+In stages 2 and 4 both turning times are less than $0.70$.
+The product of the derivative bounds is below $0.9$. The endpoint
+and fixed point checks are as follows. Here $l$ is the lower bracket,
+$u=l+10^{-11}$, and the final two columns enclose $10^{12}(P(z)-z)$.
+\begin{center}\small\tight
+\begin{tabular}{cccrcc}
+\toprule
+$\beta$&$P(1+)$&$P(1.005)$&$l$&$z=l$&$z=u$\\\midrule
+$7/10$&$(1.00087,1.00089)$&$(1.00449,1.00451)$&1.00318199194&$(1,3)$&$(-1,0)$\\
+$717/1024$&$(1.00087,1.00089)$&$(1.00449,1.00451)$&1.00316426835&$(1,3)$&$(-1,0)$\\\bottomrule
+\end{tabular}
+\end{center}
+For details on verifying these bounds, enclose the cube roots on the
+grid $10^{-23}\mathbb Z$ by comparing cubes. Equation~\eqref{deficit}
+is strictly increasing in $t$ and its root is nondecreasing separately
+in $k,h$ and the deficit on the right. Therefore insert lower and upper
+endpoints separately, bisect on $[0,2]$ to consecutive grid points
+and bound the first output by
+\[
+   [\,a x_{\min}+(t_{\min}-k_{\max})^3,\,
+      a x_{\max}+(t_{\max}-k_{\min})^3\,].
+\]
+Round these endpoints outward to the grid, recompute $y$ from the
+mean and repeat. On ordinary steps use the displayed formula for
+$t$ and both endpoint choices for $r$. Bound squares and fourth
+powers by the nearest and farthest distances to zero. Applying
+\eqref{area} over $[l,u]$ and dividing the four-stage totals gives
+the claimed ratio interval. The script \code{basin.py} uses this
+procedure. For an independent check \code{fluid.py} brackets the
+crossing directly in \eqref{curve} with 70 bisections on each side,
+verifies the signed residual columns and obtains the slightly wider
+volume enclosure $(.9641,.9643)$. All comparisons use rational
+arithmetic. Printed decimals in the scripts are for display only.
+
+The increasing contraction maps the extended closed interval into
+its interior. Its unique fixed point has the strict switches
+\eqref{flags}, which also imply least period four. At that point
+every crossing is transverse. The same derivative bound on the
+full tangent space and continuity give local attraction even under
+perturbations that split members of a group. The volume inequality
+follows by summing complete periods and bounding the last partial
+period. Strict switches, transversality, contraction and the gap
+persist for $p$ near $2/5$ by continuity and the implicit function
+theorem applied to $P(x)-x$. Such an interval contains $m/n$ with
+integer $m$ for every sufficiently large $n$.
+\end{proof}
+
+This shows a discontinuity in the long-run outcome at equality for
+this family. The initial deviation can be as small as desired on
+the stated side. One must also take numerical sensitivity seriously.
+For $\beta=7/10$ the first ordinary step at the fixed point changes
+$x$ by only about $2.5\cdot10^{-10}$. The switch depends on its
+sign. An unqualified extrapolation to a practical window size would
+be unwarranted.

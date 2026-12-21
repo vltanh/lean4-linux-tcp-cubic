@@ -1,9 +1,9 @@
 .lake/
 .build/
 __pycache__/
-check/kernel.h
-paper/*.log
-paper/*.aux
-paper/*.out
-paper/*.synctex.gz
-paper/test.*
+scripts/kernel.h
+docs/paper/*.log
+docs/paper/*.aux
+docs/paper/*.out
+docs/paper/*.synctex.gz
+/notes/

@@ -1,0 +1,121 @@
+\section{A round model for the integer controller}\label{integer}
+Each active sender delivers its opening window $w$ of full-sized segments
+in a round of $R$ milliseconds. The segment sizes and $R$ are common.
+All senders have data to send. If the aggregate opening flight reaches
+a threshold $B$, all senders receive a congestion indication. We count
+that flight, suppress growth for it, and use the reduced windows next
+round. The threshold marks flights without dropping segments. When the
+threshold equals the sum of the recurring peaks, the
+examples below reach it exactly. In the band of Theorem~\ref{groups},
+a marked flight may exceed its threshold.
+An unmarked round processes the ACKs for its opening flight before the
+next opening. No ACK crosses a flight boundary. We call these the
+\emph{growth rounds} after a reduction. Before the first signal, a
+sender starts at ten segments and doubles on each unmarked round,
+with no early exit from slow start.
+
+\subsection{Reduction and growth}
+We specify the part of Linux \cite{linux} used in the proof. The clock
+has 1,000 ticks per second. Minimum delay is $R$, all growth callbacks
+are window-limited, and no clamp binds. At a signal with opening
+window $p$ and previous remembered maximum $m$, set
+\begin{equation}\label{restart}
+ b(p)=\max(2,\fl{717p/1024}),\qquad
+ m'=\begin{cases}\fl{1741p/2048}&p<m,\\p&p\ge m.\end{cases}
+\end{equation}
+Clear additive credit and begin at $w=b(p)$. This models the credit
+reset and the end of window reduction. It abstracts the scheduling
+of recovery. In the examples $m'=p$. At the first growth ACK the Reno
+estimate $e$ starts at $b(p)$, the old ACK counter is discarded, and
+the time origin is set. For $p>b(p)$ compute
+\[
+ K=\operatorname{root}_{\rm Linux}
+       \big(\fl{2^{40}/410}(p-b(p))\big).
+\]
+If $p=b(p)$ take $K=0$. The root is the lookup and Newton step
+in \code{cubic\_root}, including its truncations. For the positive
+arguments here, with bit length $l$, put
+$h=\fl{84l/256}-1$, $z=\fl{(v_{\fl{A/2^{3h}}}+10)2^h/64}$
+for argument $A$ and the Linux seed table $v$. The result is
+$\fl{341(2z+\fl{A/(z(z-1))})/1024}$. The table appears in
+\code{Cubic/Model.lean}.
+
+Let $s$ be the elapsed ticks at a callback and $d$ its acknowledged
+segments. Add $d$ to the pending counter. If the window equals the last
+window used for target calculation and at most 31 ticks have passed
+since that calculation, skip directly to additive increase. Otherwise,
+on a new tick record the window and tick and calculate
+\begin{align}
+ u&=\fl{1024(s+R)/1000}-K,\quad
+ G=p+\operatorname{sgn}(u)\fl{410|u|^3/2^{40}}, \label{goal}\\
+ D&=\begin{cases}\fl{w/(G-w)}&G>w,\\100w&G\le w.\end{cases}\nonumber
+\end{align}
+A further calculation on the same tick retains $D$. When the shortcut
+was not taken, repeatedly subtract $\fl{15w/8}$ from the pending
+counter while it is \emph{strictly} greater than that amount, increasing
+$e$ by one each time. If $e>w$ cap $D$ at $\fl{w/(e-w)}$.
+Then replace $D$ by $\max(2,D)$.
+
+For additive increase, if the old credit $c$ is at least $D$, first
+increment $w$ once and set $c=0$. Add $\fl{(c+d)/D}$ to $w$ and
+retain $(c+d)\bmod D$. All these operations use the window at the
+relevant callback. The flight size is held fixed at its opening value.
+
+The recurrence uses relative ticks. For source replay, first growth
+ticks are odd and all round lengths even, avoiding zero as the epoch
+sentinel. Compared times are close enough for signed tick
+differences. At the next epoch the first callback must bypass the
+31-tick shortcut. A full intervening marked round suffices for
+$R\ge40$. At 20 ms we explicitly test the old window and elapsed tick
+condition at each possible return. The proofs use no idle correction,
+timeout, undo, early HyStart exit, or explicit packet recovery model.
+
+\subsection{An example by hand}
+\begin{theorem}\label{batch}
+Let $B=180$, $R=300$, and let the second sender start three rounds
+later. Place all ACKs for each growth flight at its opening tick.
+Every partition of every such flight into positive ACK sizes gives
+the same repeating volumes $(1865,247)$ in thirteen rounds.
+\end{theorem}
+\begin{proof}
+The startup flights are
+$(10,0),(20,0),(40,0),(80,10),(160,20)$. The last is marked.
+Equation~\eqref{restart} gives $(112,14)$, and the roots are
+$(5046,2523)$. Substituting $s=(j-1)R$ in \eqref{goal} gives the
+following table, where $w$ denotes the opening window.
+\begin{center}\small\tight
+\begin{tabular}{@{}l*{12}{r}@{}}
+\toprule
+$j$&1&2&3&4&5&6&7&8&9&10&11&12\\\midrule
+$w_1$&112&121&128&134&140&144&148&151&154&156&158&159\\
+$D_1$&12&17&21&22&35&36&49&50&77&78&158&159\\
+$w_2$&14&16&18&19&20&20&20&20&20&20&20&20\\
+$D_2$&7&8&18&19&\multicolumn{8}{c}{2000 throughout}\\\bottomrule
+\end{tabular}
+\end{center}
+At the first sender, no estimate increment is possible in round one,
+since $112<210$. At most $\fl{1705/210}=8$ are possible in all,
+so from round two the estimate is at most $120<121$. At the second
+sender the cumulative totals after the first four rounds are
+$14,30,48,67$ and every increment costs at least 26. From round five
+the cost is at least 37. Seven increments would require at least
+$2\cdot26+5\cdot37=237>227$. Thus in both rows $e\le w$
+at every callback, as is also seen for the early rounds by comparing
+the cumulative bounds with the opening windows.
+
+Consequently the first divisor lasts the entire tick. Incoming credits
+in row one are $0,4,6,8,10,10,10,11,12,12,12,12$. In row two they
+are zero through round five and then increase by 20 each round.
+Each is less than the current divisor. Addition with remainder gives
+the same result for every grouping, justifying the table inductively.
+The next pair is $(160,20)$, with all earlier sums below 180.
+The maximum never decreases at the signal, so the same restart follows.
+Adding the marked flight to the growth totals proves the assertion.
+\end{proof}
+
+The first sender's share is $1865/2112$, about $88.3\%$.
+The integer targets in the table are unchanged if each argument
+$s+R$ in \eqref{goal} changes independently by up to six ticks,
+as checked by direct substitution. This tolerance concerns the
+target calculation with the one-tick batches and shortcut decisions
+preserved.

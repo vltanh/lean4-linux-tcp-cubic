@@ -1,73 +1,107 @@
-# Equal delay, unequal throughput in TCP CUBIC
+# Equal delay, unequal throughput in TCP CUBIC, in Lean 4
 
-[Read the AMS-style paper](paper/cubic_ams.pdf) · [LaTeX source](paper/cubic_ams.tex) · [Lean proofs](Cubic) · [Independent checks](check)
+[![Lean Action CI](https://github.com/vltanh/lean4-linux-tcp-cubic/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/vltanh/lean4-linux-tcp-cubic/actions/workflows/lean.yml?query=branch%3Amain)
 
-Two backlogged senders use the same delay and ACK policy. They start at ten segments, three rounds apart. In a slotted model of Linux CUBIC, the first sender subsequently delivers **2,003 segments for every 267** delivered by the second. The model gives them the same congestion signals. The smaller sender gets back to its old peak early and stays there until the larger sender also returns. Neither sees the strict decrease that would trigger fast convergence.
+Can a head start of three round trips affect a sender's share forever? In a slotted model of Linux TCP CUBIC, both senders start at ten segments, have a 272 ms round-trip time and receive one acknowledgment (ACK) per segment. They react to the same congestion signals. After startup the early sender delivers **2,003 segments for every 267** delivered by the late sender.
 
-The target is the universal deterministic reading of [RFC 9438 §3.4](https://www.rfc-editor.org/rfc/rfc9438.html#section-3.4) and [§5.6](https://www.rfc-editor.org/rfc/rfc9438.html#section-5.6). The paper tests equality of cumulative data volumes in the limit. It specifies the link, recovery, startup, and ACK clock. Source replay and Lean establish results within that model. Reachability and prevalence on a full live TCP stack remain open.
+If $S_i(N)$ is sender $i$'s cumulative delivery through $N$ rounds, then
 
-## Findings
+$$
+267 S_1(N) > 2003 S_2(N) \quad (N>0), \qquad
+\lim_{N\to\infty}\frac{S_1(N)}{S_2(N)}=\frac{2003}{267}.
+$$
+
+[Manuscript (PDF)](docs/paper/main.pdf) · [Manuscript source](docs/paper/) · [Results and proof map](docs/results.md) · [RFC 9438, §5.6](https://www.rfc-editor.org/rfc/rfc9438.html#section-5.6)
+
+![Opening windows in successive periods. The early sender grows from 112 to 160 while the late sender reaches 20 in round five and stays there until the mark.](docs/figures/windows.svg)
+
+*Each shaded round marks both senders. Each has regained exactly its own previous peak. CUBIC's fast-convergence rule requires a strict decrease, so the same windows recur.*
+
+## Definitions
+
+In the [integer model](Cubic/Model.lean), a backlogged sender delivers its opening window each round. Before the first mark, active windows double on unmarked rounds. When the aggregate reaches the threshold, the full flight counts, credit clears and the reduced window applies next round. ACKs during growth either share the opening tick or arrive at times spread across the round.
+
+[Equal sharing](docs/paper/sections/introduction.tex) means that the ratio of cumulative volumes tends to one. This tests a deterministic reading of [RFC 9438, §3.4](https://www.rfc-editor.org/rfc/rfc9438.html#section-3.4). The marking rule and recovery model are assumptions. Whether full TCP connections on a live bottleneck generate these histories remains open.
+
+## Results
+
+The [Challenge](Palomar/Challenge.lean) states the integer results for one ACK per segment. The [Solution](Palomar/Solution.lean) proves them from the library. Names below are in `CubicClaim`.
+
+| Declaration | Statement |
+| --- | --- |
+| `pacedExact`, `burstExact`, `shortExact` | The post-mark controller state returns and the volumes follow the block formulas below for every repetition count. |
+| `pacedBound`, `burstBound` | Strict cross-product bounds hold at every nonempty prefix at 272 and 300 ms. |
+| `pacedOptimal`, `burstOptimal` | Every larger rational lower bound fails at a finite prefix. |
+| `pacedLimit`, `burstLimit` | The ratios converge from above to $2003/267$ and $1865/247$, including unfinished blocks. |
+| `pacedUnfair`, `burstUnfair` | Both histories fail the cumulative equal-sharing test. |
+| `bandNonempty`, `repeated` | For staggered cohorts the peak sum is admissible when the earliest cohort is nonempty. Every threshold history in the band gives $(310,150,70,30)+k(2003,1025,523,267)$ per member through $5+14k$ rounds. |
+| `crossing`, `volumeStep`, `interval`, `shares` | At 110 ms with response lags of zero or one round, the openings determine the next upcrossing, the volumes $(13024+320a,3388+80a)$ for early-sender lag $a$, and bounds over complete intervals. |
+
+| RTT and ACK timing | Threshold | Startup rounds | Startup volumes | Period | Volumes per period |
+| --- | ---: | ---: | --- | ---: | --- |
+| 272 ms, spread | 180 | 5 | (310, 30) | 14 | (2003, 267) |
+| 300 ms, batched | 180 | 5 | (310, 30) | 13 | (1865, 247) |
+| 110 ms, spread | 400 | 6 | (630, 150) | 45 | (13024, 3388) |
+
+The manuscript and independent checks cover broader settings. The [result map](docs/results.md) gives the hypotheses and evidence for each claim.
 
 | Setting | Conclusion |
 | --- | --- |
-| 272 ms, spread ACKs, one segment per ACK | After five startup rounds the volumes are (310, 30). Each additional 14 rounds adds (2003, 267). The ratio exceeds 2003/267 at every finite prefix with positive second volume and tends to that bound. |
-| 300 ms, one tick per flight | Any partition into ACKs delivers (1865, 247) per 13-round block. The sharp prefix bound is 1865/247. |
-| 272 ms, mixed single and paired ACKs | The sharp uniform prefix bound is 2002/267. Every limiting ratio in [2002/267, 2006/267] is attainable. |
-| Four staggered cohorts | Arbitrary cohort sizes with a nonempty earliest cohort and a band of time-varying thresholds give exact per-member volumes for single-segment ACKs. |
-| 20 ms, threshold 2000 | Exactly 513 ordered two-sender peak splits recur at the next mark. Only one has equal rates. This count assumes initialized peaks. |
-| 110 ms, independent delays of 0 or 1 extra rounds | After the initial simultaneous mark, the two-sender example keeps a limiting inferior ratio of at least 13024/3388 under the upcrossing rule. |
-| Continuous cubic target | The peak range decays as the inverse square root of signal count without fast convergence. Enabling the strict switch allows an attracting unequal four-cycle. |
-| Real windows with per-ACK updates | A separate small-flight example gives 23 versus 13 segments. A large-window tracking theorem transfers the continuous gap asymptotically. |
+| [Labeled rates](docs/results.md#cohorts-and-ack-choices) | At population $n=4m$ and threshold $300m$, balanced staggered starts give at least $4^n/(n+1)^3$ distinct labeled rate vectors. |
+| [ACK grouping](docs/results.md#mixed-acks) | Every positive partition works at 300 ms. For mixed single and paired ACKs at 272 and 110 ms the sharp prefix bounds are $2002/267$ and $1475/389$. Every nonempty closed subinterval of the respective limiting range can occur as the set of subsequential limits. |
+| [Recurring peaks](docs/results.md#peaks-at-an-initialized-mark) | At 20 ms and threshold 2000 the ordered returning splits are exactly $(p,2000-p)$ with $744\le p\le1256$. Higher peaks have higher rates. |
+| [Response delays](docs/results.md#delayed-responses) | Overlapping plateaus sustain unequal shares even with independently chosen response lags of up to ten rounds in the specified ranges. |
+| [Fractional windows](docs/paper/sections/fractional.tex) | Small-flight cycles deliver $(23,13)$ or $(51,40)$ depending on the slow-start boundary rule. |
+| [Continuous dynamics](docs/paper/sections/dynamics.tex) | Without fast convergence, the peak range decays as $k^{-1/2}$. With it, an attracting four-cycle gives a per-sender volume ratio between 0.964208 and 0.964210. |
+| [Large windows](docs/paper/sections/transfer.tex) | Real per-ACK updates track the unequal cycle with asymptotic ratio error $O(L^{-1/3})$ at window scale $L$. |
 
-The mixed-ACK tests require the first ACK of each growth epoch to acknowledge one segment. In all examples a mark counts the full opening flight. The harness models recovery by clearing additive credit, calling the reduction function and using the reduced window on the next round. It does not simulate ACK transport, the queue, HyStart, or proportional rate reduction.
+## Proof outline
 
-## What Lean proves
+The startup flights at 272 ms are $(10,0),(20,0),(40,0),(80,10),(160,20)$. Reduction takes the pair to $(112,14)$. A finite evaluation returns the entire relative controller state after fourteen rounds. Induction gives cumulative volumes $(310+2003k,30+267k)$ at the block boundaries.
 
-[Model.lean](Cubic/Model.lean) defines the integer round and callback recurrence using natural numbers on nonwrapping inputs. The single-ACK results are checked by the Lean kernel, with no Mathlib dependency.
+Every complete block adds zero to $267S_1-2003S_2$. Checking the startup prefixes and a further block with the startup totals retained proves strict positivity forever. The bounded remainder gives convergence. The endpoint formula rules out every larger lower bound.
 
-| Module | Results |
+| Proof step | Lean |
 | --- | --- |
-| [Results](Cubic/Results.lean) | Exact state return from startup, arbitrary block counts, bounded remainders, and failure of equal sharing for both 300 and 272 ms |
-| [Prefixes](Cubic/Prefixes.lean) | Strict factor-seven inequality for every nonempty prefix |
-| [Sharp](Cubic/Sharp.lean) | Sharp all-prefix bounds, with finite counterexamples to every larger rational lower bound |
-| [Population](Cubic/Population.lean) | Four-cohort return and volume formulas for every count vector and every threshold sequence satisfying the band |
-| [Delay](Cubic/Delay.lean) | Individual window scans through age 46 at 110 ms, delay timing, trigger-volume arithmetic and sums of the resulting intervals |
+| Compute the controller and concatenate traces | [Model](Cubic/Model.lean), [Results](Cubic/Results.lean) |
+| Compare finite prefixes and take the limit | [Prefixes](Cubic/Prefixes.lean), [Sharp](Cubic/Sharp.lean), [Limits](Cubic/Limits.lean) |
+| Compare cohort totals against varying thresholds | [Population](Cubic/Population.lean) |
+| Locate peak plateaus and sum delayed flights | [Delay](Cubic/Delay.lean), [Return](Cubic/Return.lean) |
 
-The general delay scheduling proof, exhaustive ACK and peak searches, real analysis, and correspondence to C are outside the Lean proof. The paper distinguishes each type of evidence. [Audit.lean](Audit.lean) reports theorem dependencies. No placeholders, user axioms, or native decision procedure are needed.
+## Prior work
 
-## Reproduce
+[Leith, Shorten and McCullagh](https://www.scss.tcd.ie/Doug.Leith/pubs/pfldnet2007_cubic_final.pdf) observed long imbalances before approximate equality. [Belhareth et al.](https://webusers.i3s.unice.fr/~sassatelli/articles/ITC2014.pdf) studied synchronization and plateaus. [Kuhn, Lochin and Trang](https://mailarchive.ietf.org/arch/msg/tcpm/i8BunwamptHSgkjZqyxbVDzsFn4/) identified the equal-peak comparison in competition with LEDBAT. [Arun, Alizadeh and Balakrishnan](https://doi.org/10.1145/3544216.3544223) measured unequal CUBIC rates with different ACK policies. Here identical policies give an exact unequal limit. [Literature and formal precedents](docs/prior-work.md)
 
-Use Lean 4.19.0 via elan, Python 3.9 or later, and GNU Make with a C++17 compiler supporting undefined-behavior sanitization. Keep assertions enabled. From the repository root run
+## Verification
+
+Lean 4.37.1 uses the standard library alone. From the repository root run the following checks. [Verification guide and Linux replay](docs/verification.md)
 
 ```sh
-make lean
+lake build
+lake env lean scripts/Audit.lean
+python3 scripts/check_sync.py
 make certificates
+lake env lake comparator --config=Palomar/comparator.json
+make paper
 ```
 
-The first command runs `lake build` and `lake env lean Audit.lean`. The second runs the independent integer recurrence, directed rounding, two rational interval calculations and the exhaustive split checks. It compares the deterministic outputs with the tracked expected files. Floating-point values printed by the interval scripts are for display only.
+[Comparator configuration](Palomar/comparator.json) · [Palomar metadata](Palomar/formalization.yaml)
 
-### Replay the extracted Linux functions
+## Layout
 
-Use a local Linux checkout of either pinned tag, or obtain just the two input files from each tag. No privileges, active sockets or running CUBIC kernel are required.
-
-```sh
-for tag in v6.18 v7.3
-do
-    mkdir -p ".build/$tag"
-    for file in tcp_cubic.c tcp_cong.c
-    do
-        curl -fsSL "https://raw.githubusercontent.com/torvalds/linux/$tag/net/ipv4/$file" -o ".build/$tag/$file"
-    done
-    make replay IPV4=".build/$tag"
-done
+```text
+Cubic/    integer controller, periodic histories, prefix bounds and delays
+Palomar/  Challenge, Solution, Comparator configuration and metadata
+docs/     manuscript, figure, result map, prior work and verification guide
+scripts/  axiom audit, consistency checks, numerical certificates and Linux replay
 ```
 
-[extract.py](check/extract.py) accepts only the pinned SHA-256 pairs. It generates a local header from the source files and supplies socket fields, helpers, minimum delay, and a 1000 Hz clock. [replay.cpp](check/replay.cpp) runs the extracted bodies and compares its output with [expected-replay.txt](check/expected-replay.txt). The generated header and binaries stay out of version control. For a checkout, use `make replay IPV4=/path/to/linux/net/ipv4`.
+[Library entry point](Cubic.lean) · [Repository guide](docs/layout.md)
 
-### Rebuild the paper
+## Credits
 
-Run `make paper` with pdfLaTeX, amsart, geometry, amssymb, booktabs, graphicx, xcolor and hyperref installed. The figure is typeset directly in the source.
+The-Anh Vu-Le maintains the repository. [Development and review](docs/CREDITS.md)
 
-## Priority
+## License
 
-Earlier work documents long transients, synchronized losses and unfairness under ACK asymmetry or jitter. In particular see [Arun, Alizadeh and Balakrishnan (2022)](https://doi.org/10.1145/3544216.3544223) and [Belhareth et al. (2014)](https://webusers.i3s.unice.fr/~sassatelli/articles/ITC2014.pdf). Section 9 reviews these differences. No earlier proof of these specific recurrences or the attracting unequal-volume cycle was located. Priority is unconfirmed.
+[Apache-2.0](LICENSE)

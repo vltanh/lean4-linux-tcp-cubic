@@ -1,0 +1,71 @@
+\section{Fractional windows with small flights}\label{frac}
+We next specify a separate round implementation of the equations in
+RFC 9438 \cite[Sections~4.2--4.7, 4.10]{rfc}. Use real windows,
+$C=0.4$, $\beta=0.7$, and full-sized segments. The flight is
+$\fl w$ at the opening, including the outstanding flight used in
+Figure~5 of the RFC. The pre-reduction \emph{real} window is the prior
+window. The marking convention remains the same. For an epoch
+starting at $w_0$ with stored maximum $M>w_0$ set
+\[
+ W(t)=M+C(t-K)^3,\qquad K^3=(M-w_0)/C,\qquad E(0^-)=w_0.
+\]
+Time in this and the remaining sections is in seconds.
+For an ACK of $d$ segments update $E$ by $\alpha d/w$ before comparing,
+where $\alpha=3(1-\beta)/(1+\beta)=9/17$, changing to one after
+$E$ reaches the prior window. Use $w=E$ if $W(t)<E$. Otherwise
+increase $w$ by $(\mathrm{target}-w)/w$ with $W(t+R)$ limited to
+$[w,1.5w]$. The time origin is entry into congestion avoidance.
+In particular we specify the order of operations, which matters at
+small windows.
+
+\begin{theorem}\label{small}
+For $0<R\le0.030$, $B=11$, one ACK per segment in a batch and one
+slow-start increment at equality with the slow-start threshold,
+there is a four-round solution delivering 23 versus 13 segments.
+With immediate entry into avoidance at equality instead, there is
+a seven-round solution for $0<R\le0.040$, $B=16$, delivering 51
+versus 40 segments.
+\end{theorem}
+\begin{proof}
+For the first rule the reduction is to $0.7n$ at a marked flight of
+$n$ segments. On the first unmarked ACK add one by Reno slow start
+and enter avoidance at $w_0=0.7n+1$. Process the remaining ACKs at
+time zero in that batch. For the second rule $w_0=0.7n$ and all ACKs
+count toward avoidance. On the friendly branch every avoidance ACK
+up to the last has the map $F(w)=w+9/(17w)$, also used at the final
+update before switching $\alpha$. The resulting flights and
+enclosures for the terminal windows are
+\begin{center}\small
+\begin{tabular}{clcr}
+\toprule
+$n$&Flights including mark&Volume&Terminal window\\\midrule
+7&$4,6,6,7$&23&$(7.12692173,7.12692174)$\\
+4&$2,3,4,4$&13&$(4.79959147,4.79959148)$\\\midrule
+9&$6,6,7,7,8,8,9$&51&$(9.18483102,9.18483103)$\\
+7&$4,5,5,6,6,7,7$&40&$(7.69361950,7.69361951)$\\\bottomrule
+\end{tabular}
+\end{center}
+For example, start lower and upper integers at $10^{10}w_0$. At
+each step add $9\cdot10^{20}/(17z)$ rounded down for the lower
+integer $z$ and up for the upper one. This works since $F$ is
+increasing here. Both bounds give each stated floor. Choose the
+\emph{exact} terminal values as the prior windows $M$. The estimate
+first reaches $M$ on the final update. Equality of successive real
+peaks prevents the strict fast-convergence reduction.
+
+For the first rule $K<1.8$ and $0\le t\le0.06$, so the slope of
+$W$ is at most $1.2(1.8)^2$. At the first avoidance ACK of
+zero-based round $j$ at least $2j+1$ avoidance updates have occurred
+including that ACK. Each adds at least $9/136$. Their total exceeds
+$1.2(1.8)^2(0.030)j$. For the second rule $K<2.1$ and at least
+$4j+1$ updates each add at least $9/170$, exceeding
+$1.2(2.1)^2(0.040)j$. Thus $E>W(t)$ on all specified ACKs by
+induction. In each pair the sum first reaches the threshold at the
+last column, closing the cycle.
+\end{proof}
+
+The first convention implements slow start when the window equals the
+threshold as stated in Section~4.10. The second isolates the avoidance
+equations under a common alternative boundary convention. Neither
+example asserts that a particular packet stack chooses all these
+timing and rounding conventions.

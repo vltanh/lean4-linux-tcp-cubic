@@ -1,0 +1,81 @@
+\section{Exactly which peaks can recur?}\label{plateau}
+Fix one ACK per segment. Initialize at a common mark with peaks $p_i$
+and previous maxima at most $p_i$. The threshold is $\sum_i p_i$.
+Run each sender separately after reduction, withholding further marks.
+Let $w_p(j)$ be the opening after $j$ completed growth rounds, so
+$w_p(0)=b(p)$. Let
+\[
+ I_p=\{j\ge0:w_p(j)=p\},\qquad V_p(t)=\sum_{j=0}^t w_p(j).
+\]
+Use $L_p,H_p$ for the first and last indices of a nonempty $I_p$,
+allowing an infinite endpoint.
+
+\begin{lemma}\label{intersect}
+A return to the identical peak vector at the very next signal occurs
+if and only if the $I_{p_i}$ intersect. It occurs at $t=\max_i L_{p_i}$
+completed growth rounds. Within $I_p$, $V_p(t)-pt$ is constant.
+\end{lemma}
+\begin{proof}
+Each open-loop window is nondecreasing. Its equality set is an
+interval of integers. Before a common equality each window is at most
+its peak and at least one is smaller. Hence the first common equality
+is the next signal. Conversely a return forces common equality.
+The sum formula follows by subtracting successive terms.
+\end{proof}
+
+\begin{theorem}\label{interval}
+For each row below, among all ordered pairs $(p,B-p)$ with both
+entries at least two, the peak interval gives exactly the
+returning choices for $p$. Moreover, any population whose individual
+peaks belong to this interval returns under its own sum threshold.
+Higher peaks give strictly higher time-average rates.
+\end{theorem}
+
+\begin{center}\small\tight
+\begin{tabular}{rrrrrrr}
+\toprule
+$R$&$B$&Peaks&Count&$T$&Endpoint volumes at $T$&Min.\ gap\\\midrule
+20&2000&744--1256&513&422&291726,\ 485061&7\\
+40&1000&293--707&415&168&46223,\ 108716&54\\
+100&400&81--319&239&48&3730,\ 14122&11\\
+110&400&74--326&253&44&3135,\ 13247&7\\
+272&180&20--160&141&13&267,\ 2003&1\\\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proof}
+The following finite loops specify the certificate. For $2\le p\le B-2$
+iterate the isolated recurrence until $w_p(j)>p$, recording the first
+and last equality and the prefix volume. Every loop exits before
+20,000 rounds. The searches start at age one. For $p=2$ the initial
+equality at age zero cannot contribute a simultaneous return,
+since the complementary peak starts strictly below its maximum. For all other peaks $w_p(0)<p$.
+Test nonemptiness and
+$\max(L_p,L_{B-p})\le\min(H_p,H_{B-p})$. The successes are exactly
+the indicated intervals. In each interval all $I_p$ contain $T$,
+which is the first return of the upper endpoint. For each $p<q$ in
+the interval compute
+\[
+ V_q(T)-V_p(T)-(q-p)\big(T-\max(L_p,L_q)\big).
+\]
+The last column gives the minimum of these numbers. By
+Lemma~\ref{intersect} this is a lower bound for every volume difference
+at any common return, proving the rate ordering. These loops are
+evaluated independently in \code{families.cpp} and with extracted
+callbacks in \code{replay.cpp}.
+\end{proof}
+
+At $R=20$ and threshold $1000n$, fix two peaks at $744,1256$.
+The remaining $n-2$ may be chosen from the interval with mean 1000.
+All periods then have $T=422$ growth rounds and different labeled
+choices yield different rate vectors. There are at least
+\[
+                 \frac{513^{n-2}}{512(n-2)+1}
+\]
+choices. Indeed the counts by sum are symmetric and maximal at the
+center. Convolving a symmetric unimodal sequence with an interval of
+ones preserves these properties, since up to the center the entering
+term of the moving sum is at least as close to the old center as the
+leaving term. Induct and take the average count. This argument uses
+initialized marks. It makes no assertion about reaching all those
+marks from a ten-segment startup.

@@ -1,0 +1,61 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amssymb,booktabs,graphicx,xcolor}
+\usepackage[letterpaper,margin=1.16in,headheight=14pt]{geometry}
+\definecolor{sea}{RGB}{0,86,96}
+\definecolor{brick}{RGB}{149,59,24}
+\usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+ pdfauthor={The-Anh Vu-Le}, pdftitle={Equal delay, unequal throughput in TCP CUBIC}]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\sect}[1]{Section~ #1}
+\newcommand{\tight}{\setlength{\tabcolsep}{4pt}}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks
+\raggedbottom
+\title[Equal delay, unequal throughput in TCP CUBIC]{Equal delay, unequal throughput in TCP CUBIC\\
+\large Recurrent windows and fast convergence}
+\author{The-Anh Vu-Le}
+\date{December 21, 2026}
+\subjclass[2020]{Primary 68M12, 68M20. Secondary 37N35}
+\keywords{TCP CUBIC, intra-protocol fairness, synchronization, periodic orbits, formal verification}
+\begin{document}
+\begin{abstract}
+Can two senders with the same delay, the same algorithm and the same
+congestion signals keep dividing a link unequally forever? In a slotted
+model of Linux TCP CUBIC, a head start of three round trips suffices.
+With a 272 ms round trip and one acknowledgment per segment,
+the senders start at ten segments each and subsequently deliver
+$2{,}003$ and $267$ segments every fourteen rounds. Their cumulative
+volume ratio exceeds $2003/267$ at every prefix with a positive
+denominator and converges to that bound. Lean checks these statements
+for the integer recurrence.
+We classify simultaneous peak returns for the parameter ranges in Section~4
+and prove persistence under independently varying response delays.
+In a continuous model, turning off fast convergence gives decay of the
+peak range of exact order $k^{-1/2}$ after $k$ signals. Turning it on
+admits an attracting four-cycle with unequal average rates, even from
+arbitrarily small initial disparities. The gap persists in a large-window
+model with per-acknowledgment updates. These results limit the universal
+interpretation of RFC 9438's fairness statement. The frequency of such
+behavior on live networks remains open.
+\end{abstract}
+\maketitle
+
+\input{sections/introduction}
+\input{sections/controller}
+\input{sections/feedback}
+\input{sections/peaks}
+\input{sections/delays}
+\input{sections/fractional}
+\input{sections/dynamics}
+\input{sections/transfer}
+\input{sections/prior-work}
+\input{sections/verification}
+\input{references}
+\end{document}

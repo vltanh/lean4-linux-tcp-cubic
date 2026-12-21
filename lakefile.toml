@@ -1,6 +1,11 @@
 name = "cubic"
 version = "0.1.0"
-defaultTargets = ["Cubic"]
+keywords = ["math"]
+defaultTargets = ["Cubic", "Palomar"]
 
 [[lean_lib]]
 name = "Cubic"
+
+[[lean_lib]]
+name = "Palomar"
+roots = ["Palomar.Challenge", "Palomar.Solution"]

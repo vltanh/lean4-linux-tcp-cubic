@@ -1,0 +1,77 @@
+\section{Verification boundary and implications}\label{verify}
+\subsection{Machine-checked statements}
+The Lean 4 development uses the standard library.
+\code{Cubic.Model} defines the integer recurrence on nonwrapping inputs.
+For one ACK per segment, \code{burstExact}, \code{pacedExact} and
+\code{shortExact} give the controller state and cumulative volumes
+after startup and any number of blocks at 300, 272 and 110 ms,
+respectively. The general batch partition argument and the searches
+over mixed ACK sizes are separate from these Lean results.
+
+At 300 and 272 ms the proofs of Corollary~\ref{prefix} give strict
+bounds for all nonempty prefixes. \code{Cubic.Sharp} constructs
+a violating prefix for each larger rational lower bound.
+\code{Cubic.Limits} proves convergence along all prefixes. For
+the block volumes $(X,Y)$ and every positive integer $k$, eventually
+$S_2>0$ and
+\[
+       0 < YS_1-XS_2,\qquad k(YS_1-XS_2)<YS_2.
+\]
+Thus the ratio lies strictly between $X/Y$ and $X/Y+1/k$.
+\code{burstUnfair} and \code{pacedUnfair} refute the reciprocal
+tolerance test for equal sharing. \code{Population.repeated}
+proves \eqref{pop} for all multiplicities and threshold histories
+satisfying \eqref{band}.
+
+For the 110 ms example of Section~\ref{delays}, \code{Cubic.Delay}
+checks growth through age 46. In \code{Cubic.Return}, the
+\code{crossing} theorem locates the next upcrossing and verifies
+the plateau through a possible extra round of waiting.
+\code{volumeStep} identifies each increment with its opening flight.
+\code{interval} and \code{shares} give the volumes and bounds for
+complete trigger intervals. The general scheduling argument in
+Theorem~\ref{asyn}, the exhaustive peak search, the real-window
+and continuous theorems, and the connection to C semantics lie
+outside the Lean proofs.
+
+Finite evaluations use kernel reduction. The axiom audit in
+\code{scripts/Audit.lean} checks the library and the Solution
+against \code{propext}, \code{Quot.sound} and \code{Classical.choice}.
+Comparator compares the proved statements with the declarations in
+\code{Palomar/Challenge.lean}.
+
+\subsection{Independent calculations}
+The replay extracts function bodies from the Linux tags
+\cite{linux}. For the CUBIC curve and its updates it uses
+\code{cubic\_root}, \code{bictcp\_update} and
+\code{cubictcp\_cong\_avoid}. For reduction it uses
+\code{cubictcp\_recalc\_ssthresh}. The generic TCP routines are
+\code{tcp\_slow\_start} and \code{tcp\_cong\_avoid\_ai}.
+The harness supplies userspace definitions of the clock,
+socket fields, helper operations and recovery environment. Both
+source tags produced identical checked output with undefined-behavior
+sanitization. A separate recurrence checks the entire set of splits
+and delay ranges. Independent Python computations check the ACK state
+search and the rational estimates. Agreement of implementations
+checks arithmetic and transcription within the model. The analyses
+share the stated modeling assumptions and have not undergone
+independent peer review.
+
+\subsection{What would change the conclusion}
+The model omits a continuously replenished flight, packet scheduling,
+actual marking and echo generation, feedback transport, and the
+interior of proportional rate reduction. In particular coordinated
+indications at a threshold are a substantive hypothesis. A real
+queue might disrupt the returns through a single missed indication
+or a change in the minimum delay. Establishing reachability or frequency
+on a full stack requires a separate experiment.
+
+A useful formulation of the engineering question would specify the
+class of bottleneck feedback processes, the metric of fairness and
+the time horizon. Equal RTT, a shared threshold and identical sender
+rules alone do not imply \eqref{fair} in the models studied here.
+
+\smallskip
+\noindent\textit{Reproduction materials.}
+The source, Lean proofs, verification programs and expected outputs are
+collected in \href{https://github.com/vltanh/lean4-linux-tcp-cubic}{\code{vltanh/lean4-linux-tcp-cubic}}.

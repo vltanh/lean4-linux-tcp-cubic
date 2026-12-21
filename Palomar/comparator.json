@@ -1,0 +1,30 @@
+{
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
+  "theorem_names": [
+    "CubicClaim.burstExact",
+    "CubicClaim.pacedExact",
+    "CubicClaim.shortExact",
+    "CubicClaim.burstBound",
+    "CubicClaim.pacedBound",
+    "CubicClaim.burstOptimal",
+    "CubicClaim.pacedOptimal",
+    "CubicClaim.burstLimit",
+    "CubicClaim.pacedLimit",
+    "CubicClaim.burstUnfair",
+    "CubicClaim.pacedUnfair",
+    "CubicClaim.bandNonempty",
+    "CubicClaim.repeated",
+    "CubicClaim.crossing",
+    "CubicClaim.volumeStep",
+    "CubicClaim.interval",
+    "CubicClaim.shares"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

@@ -1,0 +1,55 @@
+name: Lean Action CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  proofs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          build: true
+      - name: Check proof dependencies and result alignment
+        run: |
+          lake env lean scripts/Audit.lean
+          python3 scripts/check_sync.py
+      - name: Check the independent statements
+        run: lake env lake comparator --config=Palomar/comparator.json
+  certificates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: make certificates
+      - name: Replay pinned Linux functions
+        run: |
+          for tag in v6.18 v7.3
+          do
+            mkdir -p ".build/$tag"
+            for file in tcp_cubic.c tcp_cong.c
+            do
+              curl -fsSL --retry 3 "https://raw.githubusercontent.com/torvalds/linux/$tag/net/ipv4/$file" \
+                -o ".build/$tag/$file"
+            done
+            make replay IPV4=".build/$tag"
+          done
+  paper:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Compile the manuscript and check the log
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-latex-recommended texlive-fonts-recommended texlive-latex-extra lmodern
+          make paper

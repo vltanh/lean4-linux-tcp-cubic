@@ -1,0 +1,205 @@
+version: "v0.4"
+
+project:
+  name: Equal delay, unequal throughput in TCP CUBIC
+  description: >-
+    In a slotted integer model of TCP CUBIC, equal round-trip times and
+    identical acknowledgment rules can sustain unequal cumulative rates.
+    Senders start at ten segments, three rounds apart. With one ACK per
+    segment at 272 ms, each period delivers 2003 and 267 segments.
+    The ratio exceeds 2003/267 at every prefix with positive denominator
+    and converges to this sharp bound. At 300 ms with batched feedback
+    the corresponding bound is 1865/247. The proofs cover staggered
+    cohorts with variable thresholds and a 110 ms example with independent
+    response lags. The model specifies the signals and recovery rule.
+  authors: [The-Anh Vu-Le]
+  responsible_maintainers:
+    - name: The-Anh Vu-Le
+      github: vltanh
+  license: Apache-2.0
+
+classification:
+  arxiv: [cs.NI, math.DS]
+  msc2020: ["68M12", "68M20", "37N35"]
+
+sources:
+  - title: Equal delay, unequal throughput in TCP CUBIC
+    type: original-proof
+    authors: [The-Anh Vu-Le]
+    location: docs/paper/main.pdf
+    relationship: other
+    note: >-
+      Companion manuscript. Sections 2, 3 and 5 give the integer model,
+      recurrent states, cumulative inequalities and response lags.
+  - title: CUBIC for Fast and Long-Distance Networks
+    type: other
+    location: https://www.rfc-editor.org/rfc/rfc9438.html
+    relationship: background
+    note: Sections 3.4 and 5.6 motivate the deterministic test of cumulative equality.
+  - title: Linux CUBIC and TCP congestion avoidance
+    type: other
+    location: https://github.com/torvalds/linux/tree/v7.3/net/ipv4
+    relationship: background
+    note: >-
+      The integer model follows the growth and reduction arithmetic of
+      tcp_cubic.c and tcp_cong.c. The replay tests Linux v6.18 and v7.3.
+  - title: Understanding Synchronization in TCP Cubic
+    type: paper
+    location: https://webusers.i3s.unice.fr/~sassatelli/articles/ITC2014.pdf
+    relationship: background
+    note: Observations on plateaus, fast convergence and synchronized congestion.
+  - title: last_max in CUBIC
+    type: web discussion
+    authors: [Nicolas Kuhn, Emmanuel Lochin, Si Quoc Viet Trang]
+    location: https://mailarchive.ietf.org/arch/msg/tcpm/i8BunwamptHSgkjZqyxbVDzsFn4/
+    relationship: background
+    note: Equal peaks in simulations of CUBIC competing with LEDBAT.
+
+related_formalizations:
+  - id: https://github.com/athanor-ai/pythia
+    relationship: independent
+    note: The CC.Cubic pacing floor is a single-controller invariant.
+  - id: https://github.com/c4milo/colibri
+    relationship: independent
+    note: Colibri.Quic.Cubic proves integer root, target and reduction bounds in QUIC.
+  - id: https://github.com/sourcenetwork/pinc
+    relationship: independent
+    note: Pinc.TransportCc proves window and pacing invariants for a separate transport.
+  - id: https://github.com/verifiabletcp/asm
+    relationship: independent
+    note: KLEE checks multi-ACK properties of Linux implementations.
+
+status:
+  scope: >-
+    Lean proves state return and exact cumulative volumes from startup
+    with a single ACK per segment at 300, 272 and 110 ms. At 300 and
+    272 ms it proves strict prefix inequalities, rational optimality,
+    convergence and failure of equal sharing. The cohort formula permits
+    any threshold sequence in the band. At 110 ms it checks the next
+    upcrossing, the waiting plateau, interval volumes and their sums
+    for lags of zero or one round after a common signal at (320,80).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: Codex CLI 0.178.0
+      tool_setup: >-
+        Lean 4.37.1, Std, kernel reduction, omega, axiom inspection and
+        Comparator. Independent Python and C++ calculations and Linux
+        function replay. Formalize-math-paper workflow 4.8.1.
+      cost:
+        wall_time: not tracked across development
+        spend_usd: not tracked
+        hardware: local machine
+      prompting_notes: Integrate the proofs and check the manuscript and prior work.
+  spend_usd: not tracked
+  notes: The production and review record is in docs/CREDITS.md.
+
+fidelity:
+  divergences: >-
+    Natural numbers model nonwrapping arithmetic. Marked rounds count full
+    flights and reset credit. FromAbove uses reciprocal integer tolerances.
+    The delay claims concern consecutive trigger intervals with prescribed
+    lags. General scheduling, arbitrary ACK partitions, mixed ACK searches,
+    peak classification, fractional windows, continuous dynamics and the
+    large-window limit are manuscript results outside the Challenge.
+    Replay of extracted functions provides computational evidence only.
+    The proofs do not establish C semantics or live-stack reachability.
+review:
+  status: agent-reviewed
+  reviewers:
+    - Automated comparison of mathematical statements, certificate outputs and proof scope
+  notes: See docs/CREDITS.md for the review procedure and its limits.
+
+alignment:
+  namespace: CubicClaim
+  statements:
+    - source: "Theorem 2.1"
+      lean: CubicClaim.burstExact
+      module: Palomar.Solution
+      status: proved
+      note: Batched single-segment ACKs at 300 ms.
+    - source: "Theorem 3.1"
+      lean: CubicClaim.pacedExact
+      module: Palomar.Solution
+      status: proved
+      note: Early and late senders at 272 ms.
+    - source: "Corollary 3.3"
+      lean: CubicClaim.shortExact
+      module: Palomar.Solution
+      status: proved
+      note: Single-segment ACKs and immediate response at 110 ms.
+    - source: "Corollary 3.2"
+      lean: CubicClaim.burstBound
+      module: Palomar.Solution
+      status: proved
+      note: Strict batch prefix bound.
+    - source: "Corollary 3.2"
+      lean: CubicClaim.pacedBound
+      module: Palomar.Solution
+      status: proved
+      note: Strict paced prefix bound.
+    - source: "Corollary 3.2"
+      lean: CubicClaim.burstOptimal
+      module: Palomar.Solution
+      status: proved
+      note: Finite violation of any higher rational batch bound.
+    - source: "Corollary 3.2"
+      lean: CubicClaim.pacedOptimal
+      module: Palomar.Solution
+      status: proved
+      note: Finite violation of any higher rational paced bound.
+    - source: "Corollary 3.2"
+      lean: CubicClaim.burstLimit
+      module: Palomar.Solution
+      status: proved
+      note: Convergence from above at 300 ms.
+    - source: "Corollary 3.2"
+      lean: CubicClaim.pacedLimit
+      module: Palomar.Solution
+      status: proved
+      note: Convergence from above at 272 ms.
+    - source: "Section 1, equation (1)"
+      lean: CubicClaim.burstUnfair
+      module: Palomar.Solution
+      status: proved
+      note: Failure of cumulative equality at 300 ms.
+    - source: "Section 1, equation (1)"
+      lean: CubicClaim.pacedUnfair
+      module: Palomar.Solution
+      status: proved
+      note: Failure of cumulative equality at 272 ms.
+    - source: "Theorem 3.1"
+      lean: CubicClaim.bandNonempty
+      module: Palomar.Solution
+      status: proved
+      note: The peak sum is an admissible threshold for a nonempty leading cohort.
+    - source: "Theorem 3.1"
+      lean: CubicClaim.repeated
+      module: Palomar.Solution
+      status: proved
+      note: Per-member volumes and common return with one ACK per segment.
+    - source: "Section 5, 110 ms example"
+      lean: CubicClaim.crossing
+      module: Palomar.Solution
+      status: proved
+      note: The post-signal aggregate falls below 400 and returns at offset 45 + a.
+    - source: "Section 5, 110 ms example"
+      lean: CubicClaim.volumeStep
+      module: Palomar.Solution
+      status: proved
+      note: Volume increments coincide with the opening flights.
+    - source: "Section 5, 110 ms example"
+      lean: CubicClaim.interval
+      module: Palomar.Solution
+      status: proved
+      note: Exact trigger volumes for independent response lags.
+    - source: "Section 5, 110 ms example"
+      lean: CubicClaim.shares
+      module: Palomar.Solution
+      status: proved
+      note: Bounds on volumes accumulated over complete intervals.
